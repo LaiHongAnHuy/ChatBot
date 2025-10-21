@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Chatbot Flask</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; }
+        #chatbox { border: 1px solid #ccc; padding: 10px; width: 400px; height: 400px; overflow-y: scroll; }
+        input { width: 80%; padding: 5px; }
+        button { padding: 5px; }
+    </style>
+</head>
+<body>
+    <h2>💬 Chatbot hỗ trợ tự động</h2>
+    <div id="chatbox"></div>
+    <input id="userInput" placeholder="Nhập tin nhắn..." />
+    <button onclick="sendMessage()">Gửi</button>
+
+    <script>
+        function sendMessage() {
+            const msg = document.getElementById("userInput").value;
+            const chatbox = document.getElementById("chatbox");
+            chatbox.innerHTML += "<div><b>Bạn:</b> " + msg + "</div>";
+
+            fetch("/get", {
+                method: "POST",
+                headers: {"Content-Type": "application/x-www-form-urlencoded"},
+                body: "msg=" + encodeURIComponent(msg)
+            })
+            .then(res => res.json())
+            .then(data => {
+                chatbox.innerHTML += "<div><b>Bot:</b> " + data.response + "</div>";
+                chatbox.scrollTop = chatbox.scrollHeight;
+                document.getElementById("userInput").value = "";
+            });
+        }
+    </script>
+</body>
+</html>
